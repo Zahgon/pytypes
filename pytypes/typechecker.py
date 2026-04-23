@@ -58,47 +58,7 @@ _import_hook_installed = False
 _python___import__ = builtins.__import__
 # Todo: We will turn this monkeypatch into an import hook.
 def _pytypes___import__(name, globls=None, locls=None, fromlist=(), level=0):
-    if not name in _pending_modules:
-        _pending_modules[name] = []
-        res = _python___import__(name, globls, locls, fromlist, level)
-        pending_decorators = _pending_modules[name]
-        del _pending_modules[name]
-        for decorator in pending_decorators:
-            decorator.__call__(res)
-    else:
-        res = _python___import__(name, globls, locls, fromlist, level)
-    if sys.version_info.major >= 3:
-        if fromlist is None:
-            _re_match_module(name, True)
-        else:
-            for mod_name in fromlist:
-                mod_name_full = name+'.'+mod_name
-                if mod_name_full in sys.modules:
-                    _re_match_module(mod_name_full, True)
-    _run_delayed_checks(True, name)
-    if pytypes.global_typechecked_decorator or pytypes.global_auto_override_decorator or \
-            pytypes.global_annotations_decorator or pytypes.global_typelogged_decorator:
-        if fromlist is None:
-            if name in sys.modules:
-                if pytypes.global_typechecked_decorator:
-                    typechecked_module(name)
-                if pytypes.global_typelogged_decorator:
-                    pytypes.typelogged_module(name)
-                if pytypes.global_auto_override_decorator:
-                    auto_override_module(name)
-                if pytypes.global_annotations_decorator:
-                    type_util.annotations_module(name)
-        else:
-            for mod_name in fromlist:
-                mod_name_full = name+'.'+mod_name
-                if mod_name_full in sys.modules:
-                    if pytypes.global_typechecked_decorator:
-                        typechecked_module(mod_name_full, True)
-                    if pytypes.global_auto_override_decorator:
-                        auto_override_module(mod_name_full, True)
-                    if pytypes.global_annotations_decorator:
-                        type_util.annotations_module(mod_name_full)
-    return res
+    pass
 
 def _install_import_hook():
     global _import_hook_installed
@@ -123,35 +83,11 @@ class _DelayedCheck():
         self.raising_module_name = func.__module__
 
     def run_check(self, raise_NameError = False):
-        if raise_NameError:
-            meth_types = _funcsigtypes(self.func, True, self.base_class)
-            _check_override_types(self.method, meth_types, self.class_name,
-                    self.base_method, self.base_class)
-        else:
-            try:
-                meth_types = _funcsigtypes(self.func, True, self.base_class)
-                _check_override_types(self.method, meth_types, self.class_name,
-                        self.base_method, self.base_class)
-            except NameError:
-                pass
+        pass
 
 
 def _run_delayed_checks(raise_NameError = False, module_name = None):
-    global _delayed_checks
-    if module_name is None:
-        to_run = _delayed_checks
-        _delayed_checks = []
-    else:
-        new_delayed_checks = []
-        to_run = []
-        for check in _delayed_checks:
-            if check.raising_module_name.startswith(module_name):
-                to_run.append(check)
-            else:
-                new_delayed_checks.append(check)
-        _delayed_checks = new_delayed_checks
-    for check in to_run:
-        check.run_check(raise_NameError)
+    pass
 
 atexit.register(_run_delayed_checks, True)
 
@@ -478,54 +414,7 @@ def override(func, auto = False):
         specs = util.getargspecs(func)
         argNames = util.getargnames(specs)
         def checker_ov(*args, **kw):
-            if hasattr(checker_ov, '__annotations__') and len(checker_ov.__annotations__) > 0:
-                checker_ov.ov_func.__annotations__ = checker_ov.__annotations__
-            args_kw = util.getargskw(args, kw, specs)
-            if len(argNames) > 0 and argNames[0] == 'self':
-                if hasattr(args_kw[0].__class__, func.__name__) and \
-                        ismethod(getattr(args_kw[0], func.__name__)):
-                    actual_class = args_kw[0].__class__
-                    if _actualfunc(getattr(args_kw[0], func.__name__)) != func:
-                        for acls in util.mro(args_kw[0].__class__):
-                            if not is_builtin_type(acls):
-                                if hasattr(acls, func.__name__) and func.__name__ in acls.__dict__ and \
-                                        _actualfunc(acls.__dict__[func.__name__]) == func:
-                                    actual_class = acls
-                    if func.__name__ == '__init__':
-                        raise OverrideError(
-                                'Invalid use of @override in %s:\n    @override must not be applied to __init__.'
-                                % util._fully_qualified_func_name(func, True, actual_class))
-                    ovmro = []
-                    base_method_exists = False
-                    for mc in util.mro(actual_class)[1:]:
-                        if hasattr(mc, func.__name__):
-                            ovf = getattr(mc, func.__name__)
-                            base_method_exists = True
-                            if not is_builtin_type(mc):
-                                ovmro.append(mc)
-                    if not base_method_exists:
-                        if not auto:
-                            raise _no_base_method_error(func)
-                        else:
-                            return func(*args, **kw)
-                    # Not yet support overloading
-                    # Check arg-count compatibility
-                    for ovcls in ovmro:
-                        ovf = getattr(ovcls, func.__name__)
-                        _check_override_argspecs(func, specs, actual_class.__name__, ovf, ovcls)
-                    # Check arg/res-type compatibility
-                    meth_types = _funcsigtypes(func, True, args_kw[0].__class__)
-                    if has_type_hints(func):
-                        for ovcls in ovmro:
-                            ovf = getattr(ovcls, func.__name__)
-                            _check_override_types(func, meth_types, actual_class.__name__, ovf, ovcls)
-                else:
-                    raise OverrideError('@override was applied to a non-method: %s.%s.\n'
-                        % (func.__module__, func.__name__)
-                        + "that declares 'self' although not a method.")
-            else:
-                raise _function_instead_of_method_error(func)
-            return func(*args, **kw)
+            pass
     
         checker_ov.ov_func = func
         if hasattr(func, '__func__'):
@@ -761,131 +650,7 @@ def _typeinspect_func(func, do_typecheck, do_logging, \
         except ValueError:
             pytypes._register_logged_func(func, False, prop_getter, None, specs)
     def checker_tp(*args, **kw):
-        if hasattr(checker_tp, '__annotations__') and len(checker_tp.__annotations__) > 0:
-            checker_tp.ch_func.__annotations__ = checker_tp.__annotations__
-        # check consistency regarding special case with 'self'-keyword
-        slf = False
-        args_kw = util.getargskw(args, kw, specs)
-        # Todo: Use argskw_err for better error msg or to fail early
-        # args_kw, argskw_err = util._getargskw(args, kw, specs)
-
-        if len(argNames) > 0:
-            if clsm:
-                if argNames[0] != 'cls':
-                    util._warn_argname('classmethod using non-idiomatic cls argname',
-                            func0, slf, clsm)
-                check_args = args_kw[1:] # omit self
-            elif argNames[0] == 'self':
-                if prop or prop_getter or (hasattr(args_kw[0].__class__, func0.__name__) and
-                        ismethod(getattr(args_kw[0], func0.__name__))):
-                    check_args = args_kw[1:] # omit self
-                    slf = True
-                else:
-                    util._warn_argname('non-method declaring self', func0, slf, clsm)
-                    check_args = args_kw
-            else:
-                if prop or prop_getter:
-                    slf = True
-                    util._warn_argname('property using non-idiomatic self argname',
-                            func0, slf, clsm)
-                    check_args = args_kw[1:] # omit self
-                else:
-                    check_args = args_kw
-        else:
-            # Todo: Fill in fully qualified names
-            if clsm:
-                raise TypeError("classmethod without cls-arg: "+str(func))
-            elif prop or prop_getter:
-                raise TypeError("property without self-arg: "+str(func))
-            check_args = args_kw
-        
-        parent_class = None
-        if slf:
-            parent_class = get_orig_class(args_kw[0], True)
-        elif clsm:
-            parent_class = args_kw[0]
-
-        if not do_typecheck:
-            if do_logging: # or (do_typecheck and pytypes.do_logging_in_typechecked):
-                if clsm or stat:
-                    res = func.__func__(*args, **kw)
-                elif prop:
-                    if prop_getter or func.fset is None:
-                        res = func.fget(*args, **kw)
-                    else:
-                        res = func.fset(*args, **kw)
-                else:
-                    res = func(*args, **kw)
-                pytypes.log_type(check_args, res, func, slf, prop_getter, parent_class, specs)
-                return res
-            else:
-                return func(*args, **kw)
-        else:
-            if pytypes.always_check_parent_types:
-                checkParents = True
-            elif hasattr(func, '_check_parent_types'):
-                checkParents = func._check_parent_types
-            else:
-                checkParents = False
-            if checkParents:
-                if not slf:
-                    if not pytypes.always_check_parent_types:
-                        raise OverrideError('@override with non-instancemethod not supported: %s.%s.%s.\n'
-                                % (func0.__module__, args_kw[0].__class__.__name__, func0.__name__))
-                    else:
-                        toCheck = func
-                else:
-                    tfunc, _ = _find_typed_base_method(func, args_kw[0].__class__)
-                    toCheck = tfunc if not tfunc is None else func
-            else:
-                toCheck = func
-            if argType is None or resType is None:
-                argSig, resSig = _funcsigtypes(toCheck, slf or clsm,
-                        parent_class, None, prop_getter or auto_prop_getter)
-                if argType is None:
-                    argSig = _match_stub_type(argSig)
-                else:
-                    argSig = argType
-                if resType is None:
-                    resSig = _match_stub_type(resSig)
-                else:
-                    resSig = resType
-            else:
-                argSig, resSig = argType, resType
-            make_checked = pytypes.check_callables or \
-                    pytypes.check_iterables or pytypes.check_generators
-            bound_typevars = {}
-            checked_val = _checkfunctype(argSig, check_args,
-                    toCheck, slf or clsm, parent_class, make_checked,
-                    prop_getter or auto_prop_getter, specs, bound_typevars=bound_typevars)
-            if make_checked:
-                checked_args, checked_kw = util.fromargskw(checked_val, specs, slf or clsm)
-            else:
-                checked_args = args
-                checked_kw = kw
-    
-            # perform backend-call:
-            if clsm or stat:
-                if len(args_kw) != len(checked_val):
-                    res = func.__func__(args[0], *checked_args, **checked_kw)
-                else:
-                    res = func.__func__(*checked_args, **checked_kw)
-            elif prop:
-                if prop_getter or func.fset is None:
-                    res = func.fget(args[0], *checked_args, **checked_kw)
-                else:
-                    res = func.fset(args[0], *checked_args, **checked_kw)
-            else:
-                if len(args_kw) != len(checked_val):
-                    res = func(args[0], *checked_args, **checked_kw)
-                else:
-                    res = func(*checked_args, **checked_kw)
-
-            checked_res = _checkfuncresult(resSig, res, toCheck, \
-                    slf or clsm, parent_class, True, prop_getter, bound_typevars=bound_typevars)
-            if pytypes.do_logging_in_typechecked:
-                pytypes.log_type(check_args, res, func, slf, prop_getter, parent_class, specs)
-            return checked_res
+        pass
 
     checker_tp.ch_func = func
     checker_tp.do_typecheck = do_typecheck
@@ -1182,7 +947,7 @@ def check_return_type(value, cllable = None, clss = None, caller_level = 0):
     the value that is going to be returned. Checking is applied w.r.t.
     type hints of the function or method hosting the call to check_return_type.
     """
-    return _check_caller_type(True, cllable, value, clss, caller_level+1)
+    pass
 
 
 class TypeChecker(TypeAgent):

@@ -385,9 +385,7 @@ def enable_checking(flag = True):
     """Convenience function to set the checking_enabled flag. Intended
     for use in an assert statement, so the call depends on -o flag.
     """
-    global checking_enabled
-    checking_enabled = flag
-    return checking_enabled
+    pass
 
 
 def enable_global_typechecked_decorator(flag = True, retrospective = True):
@@ -400,13 +398,7 @@ def enable_global_typechecked_decorator(flag = True, retrospective = True):
     Does not work reliably if checking_enabled has ever been set to
     false during current run.
     """
-    global global_typechecked_decorator
-    global_typechecked_decorator = flag
-    if import_hook_enabled:
-        _install_import_hook()
-    if global_typechecked_decorator and retrospective:
-        _catch_up_global_typechecked_decorator()
-    return global_typechecked_decorator
+    pass
 
 
 def enable_global_auto_override_decorator(flag = True, retrospective = True):
@@ -416,13 +408,7 @@ def enable_global_auto_override_decorator(flag = True, retrospective = True):
     a retrospective option. If retrospective is true, this will also
     affect already imported modules, not only future imports.
     """
-    global global_auto_override_decorator
-    global_auto_override_decorator = flag
-    if import_hook_enabled:
-        _install_import_hook()
-    if global_auto_override_decorator and retrospective:
-        _catch_up_global_auto_override_decorator()
-    return global_auto_override_decorator
+    pass
 
 
 def enable_global_annotations_decorator(flag = True, retrospective = True):
@@ -432,13 +418,7 @@ def enable_global_annotations_decorator(flag = True, retrospective = True):
     a retrospective option. If retrospective is true, this will also
     affect already imported modules, not only future imports.
     """
-    global global_annotations_decorator
-    global_annotations_decorator = flag
-    if import_hook_enabled:
-        _install_import_hook()
-    if global_annotations_decorator and retrospective:
-        _catch_up_global_annotations_decorator()
-    return global_annotations_decorator
+    pass
 
 
 def enable_global_typelogged_decorator(flag = True, retrospective = True):
@@ -448,13 +428,7 @@ def enable_global_typelogged_decorator(flag = True, retrospective = True):
     a retrospective option. If retrospective is true, this will also
     affect already imported modules, not only future imports.
     """
-    global global_typelogged_decorator
-    global_typelogged_decorator = flag
-    if import_hook_enabled:
-        _install_import_hook()
-    if global_typelogged_decorator and retrospective:
-        _catch_up_global_typelogged_decorator()
-    return global_typelogged_decorator
+    pass
 
 
 def enable_global_typechecked_profiler(flag = True):
@@ -462,17 +436,7 @@ def enable_global_typechecked_profiler(flag = True):
     See flag global_typechecked_profiler.
     Does not work if checking_enabled is false.
     """
-    global global_typechecked_profiler, _global_type_agent, global_typelogged_profiler
-    global_typechecked_profiler = flag
-    if flag and checking_enabled:
-        if _global_type_agent is None:
-            _global_type_agent = TypeAgent()
-            _global_type_agent.start()
-        elif not _global_type_agent.active:
-            _global_type_agent.start()
-    elif not flag and not global_typelogged_profiler and \
-            not _global_type_agent is None and _global_type_agent.active:
-        _global_type_agent.stop()
+    pass
 
 
 def enable_global_typelogged_profiler(flag = True):
@@ -480,17 +444,7 @@ def enable_global_typelogged_profiler(flag = True):
     See flag global_typelogged_profiler.
     Does not work if typelogging_enabled is false.
     """
-    global global_typelogged_profiler, _global_type_agent, global_typechecked_profiler
-    global_typelogged_profiler = flag
-    if flag and typelogging_enabled:
-        if _global_type_agent is None:
-            _global_type_agent = TypeAgent()
-            _global_type_agent.start()
-        elif not _global_type_agent.active:
-            _global_type_agent.start()
-    elif not flag and not global_typechecked_profiler and \
-            not _global_type_agent is None and _global_type_agent.active:
-        _global_type_agent.stop()
+    pass
 
 
 def enable_clean_traceback(flag = True):
@@ -524,18 +478,7 @@ if _detect_issue351():
     # monkeypatch the issue away...
     _GenericMeta__new__ = typing.GenericMeta.__new__
     def _GenericMeta__new__351(cls, *args, **kwds):
-        origin = None
-        if len(args) >= 6:
-            # origin is at index 5 in original signature:
-            # name, bases, namespace, tvars=None, args=None, origin=None, extra=None, orig_bases=None
-            origin = args[5]
-        elif 'origin' in kwds:
-            origin = kwds['origin']
-        res = _GenericMeta__new__(cls, *args, **kwds)
-        # we correct the hash according to the fix in https://github.com/python/typing/pull/371
-        res.__tree_hash__ = (hash(res._subs_tree()) if origin else
-                super(typing.GenericMeta, res).__hash__())
-        return res
+        pass
     typing.GenericMeta.__new__ = staticmethod(_GenericMeta__new__351)
 
 # Search-path for stubfiles.

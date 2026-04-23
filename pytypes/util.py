@@ -545,8 +545,7 @@ def get_current_args(caller_level = 0, func = None, argNames = None):
 
 
 def get_current_module(caller_level = 0):
-    stck = inspect.stack()
-    return getmodule(stck[1+caller_level][0].f_code)
+    pass
 
 
 def getmodule(code):

@@ -196,19 +196,11 @@ def _write_class(clss, lines, inc = 0, assumed_globals=None, implicit_globals=No
 
 
 def _func_get_line(func):
-    try:
-        return func.__code__.co_firstlineno
-    except:
-        pass
-    if isinstance(func, property):
-        return func.fget.__code__.co_firstlineno if not func.fget is None \
-                else func.fset.__code__.co_firstlineno
-    else:
-        return func.__func__.__code__.co_firstlineno
+    pass
 
 
 def _class_get_line(clss):
-    return inspect.findsource(clss)[1]
+    pass
 
 
 def convert(in_file, out_file = None):

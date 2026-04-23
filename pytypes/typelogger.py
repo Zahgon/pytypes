@@ -101,39 +101,11 @@ def _register_logged_func(func, slf, prop_getter, clss, argspecs):
 
 
 def register_all_members_in_class(clss):
-    mb = getmembers(clss, lambda t: isclass(t) or _check_as_func(t))
-    # todo: Care for overload-decorator
-    for elem in mb:
-        if elem[0] in clss.__dict__:
-            el = clss.__dict__[elem[0]]
-            if isfunction(el) and _has_type_hints(el):
-                _register_logged_func(el, True, False, clss, util.getargspecs(el))
-            elif isclass(el):
-                register_all_members_in_class(el)
-            elif ismethoddescriptor(el) and type(el) is staticmethod and \
-                    _has_type_hints(el):
-                _register_logged_func(el, False, False, clss, util.getargspecs(el))
-            elif isinstance(el, property):
-                if not el.fget is None and _has_type_hints(el.fget, clss):
-                    _register_logged_func(el, True, True, clss, util.getargspecs(el))
-                if not el.fset is None and _has_type_hints(el.fset, clss):
-                    _register_logged_func(el, True, False, clss, util.getargspecs(el))
-    # classmethods are not obtained via inspect.getmembers.
-    # We have to look into __dict__ for that.
-    for key in clss.__dict__:
-        attr = getattr(clss, key)
-        if ismethod(attr):
-            _register_logged_func(attr, True, False, clss, util.getargspecs(el))
+    pass
 
 
 def register_all_members_in_module(md):
-    funcs = [func[1] for func in getmembers(md, isfunction)]
-    cls = [cl[1] for cl in getmembers(md, isclass)]
-    for func in funcs:
-        _register_logged_func(func, False, False, None, util.getargspecs(func))
-    for cl in cls:
-        if sys.modules[cl.__module__] is md:
-            register_all_members_in_class(cl)
+    pass
 
 
 def combine_argtype(observations):
@@ -181,9 +153,7 @@ def combine_type(observations):
 
 
 def _print_cache():
-    for key in _member_cache:
-        node = _member_cache[key]
-        print (node)
+    pass
 
 
 def _imp_name(obj):
@@ -347,13 +317,7 @@ def dump_cache(path=None, python2=False, suffix=None):
 
 
 def _dump_at_exit():
-    pytypes.typelogging_enabled = False
-    if len(_member_cache) > 0:
-        if pytypes.dump_typelog_at_exit:
-            dump_cache()
-        if pytypes.dump_typelog_at_exit_python2:
-            dump_cache(python2=True)
-        _print('dumped at exit: '+str(len(_member_cache)))
+    pass
 atexit.register(_dump_at_exit)
 
 
@@ -496,15 +460,11 @@ def get_indentation(func):
     In contrast to an inspect.indentsize based implementation,
     this function preserves tabs if present.
     """
-    src_lines = getsourcelines(func)[0]
-    for line in src_lines:
-        if not (line.startswith('@') or line.startswith('def') or line.lstrip().startswith('#')):
-            return line[:len(line) - len(line.lstrip())]
-    return pytypes.default_indent
+    pass
 
 
 def _node_get_line(node):
-    return node.get_line()
+    pass
 
 
 class _base_node(object):
@@ -530,7 +490,7 @@ class _base_node(object):
         raise ValueError('append is not supported by %s.' % self.__class__.__name__)
 
     def get_line(self):
-        return 0
+        pass
 
 
 class _typed_member(_base_node):
@@ -699,15 +659,7 @@ class _typed_member(_base_node):
         return self.prop_getter
 
     def get_line(self):
-        try:
-            return self.member.__code__.co_firstlineno
-        except:
-            pass
-        if self.prop:
-            return self.member.fget.__code__.co_firstlineno if self.prop_getter \
-                    else self.member.fset.__code__.co_firstlineno
-        else:
-            return self.member.__func__.__code__.co_firstlineno
+        pass
 
 
 class _module_node(_base_node):
@@ -738,7 +690,7 @@ class _module_node(_base_node):
             return self.module.__package__.replace('.', os.sep)
 
     def get_filename(self):
-        return self.module.__file__.rsplit(os.sep, 1)[-1]
+        pass
 
     def dump(self, dest, indents = 0, python2 = False, props=None,
             assumed_globals=None, implicit_globals=None, assumed_typevars=None):
@@ -824,10 +776,7 @@ class _class_node(_base_node):
         self.others[member.get_key()] = member
 
     def get_line(self):
-        if self.clss in _member_line_map:
-            return _member_line_map[self.clss]
-        else:
-            return findsource(self.clss)[1]
+        pass
 
 
 def typelogged_func(func):

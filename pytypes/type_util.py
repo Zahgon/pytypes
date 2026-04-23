@@ -565,25 +565,11 @@ def is_Generator(tp):
 
 
 def is_Iterable(tp):
-    if not _typing_3_7:
-        return _origin(tp) is typing.Iterable
-    else:
-        try:
-            return isinstance(tp, typing._GenericAlias) and \
-                    _origin(tp) is collections.abc.Iterable
-        except AttributeError:
-            raise
+    pass
 
 
 def is_Iterator(tp):
-    if not _typing_3_7:
-        return _origin(tp) is typing.Iterator
-    else:
-        try:
-            return isinstance(tp, typing._GenericAlias) and \
-                    _origin(tp) is collections.abc.Iterator
-        except AttributeError:
-            raise
+    pass
 
 
 def deep_type(obj, depth = None, max_sample = None, get_type = None):
@@ -2669,70 +2655,23 @@ class TypeAgent(object):
         self._caller_level_shift = 0
 
     def _is_checking(self):
-        if not pytypes.checking_enabled:
-            return False
-        if pytypes.global_typechecked_profiler:
-            # a global checker is already doing the job
-            # So return true only if self is this global checker.
-            return self is pytypes._global_type_agent
-        else:
-            return self._checking_enabled
+        pass
 
     def _is_logging(self):
-        if not pytypes.typelogging_enabled:
-            return False
-        if pytypes.global_typelogged_profiler:
-            # a global checker is already doing the job
-            # So return true only if self is this global checker.
-            return self is pytypes._global_type_agent
-        else:
-            return self._logging_enabled
+        pass
 
     @property
     def active(self):
-        return self._active
+        pass
 
     def _set_caller_level_shift(self, shift):
-        self._caller_level_shift = shift
-        if not self._previous_profiler is None and \
-                isinstance(self._previous_profiler, TypeAgent):
-            self._previous_profiler._set_caller_level_shift(shift+1)
+        pass
 
     def start(self):
-        if self._active:
-            raise RuntimeError('type checker already running')
-        elif self._pending:
-            raise RuntimeError('type checker already starting up')
-        self._pending = True
-        # Install this instance as the current profiler
-        self._previous_profiler = sys.getprofile()
-        self._set_caller_level_shift(0)
-        sys.setprofile(self)
-
-        # If requested, set this instance as the default profiler for all future threads
-        # (does not affect existing threads)
-        if self.all_threads:
-            self._previous_thread_profiler = threading._profile_hook
-            threading.setprofile(self)
-        self._active, self._pending = True, False
+        pass
 
     def stop(self):
-        if self._active and not self._pending:
-            self._pending = True
-            if sys.getprofile() is self:
-                sys.setprofile(self._previous_profiler)
-                if not self._previous_profiler is None and \
-                        isinstance(self._previous_profiler, TypeAgent):
-                    self._previous_profiler._set_caller_level_shift(0)
-            else:
-                if sys.getprofile() is not None or not self._cleared:
-                    warn('the system profiling hook has changed unexpectedly')
-            if self.all_threads:
-                if threading._profile_hook is self:
-                    threading.setprofile(self._previous_thread_profiler)
-                else:  # pragma: no cover
-                    warn('the threading profiling hook has changed unexpectedly')
-            self._active, self._pending = False, False
+        pass
 
     def __enter__(self):
         self.start()
